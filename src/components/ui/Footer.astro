@@ -1,0 +1,23 @@
+---
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+const base = lang === 'vi' ? '/vi' : '';
+---
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <span>© {year} {t('footer.copyright')}</span>
+    <nav>
+      <a href={`${base}/newsletter`}>{t('footer.newsletter')}</a>
+      <a href={`${base}/privacy`}>{t('footer.privacy')}</a>
+      <a href={`${base}/contact`}>{t('footer.contact')}</a>
+      <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+  </div>
+</footer>

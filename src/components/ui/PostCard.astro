@@ -1,0 +1,43 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  category: string;
+  coverImage?: string;
+  readingTime?: number;
+}
+const { title, description, href, category, coverImage, readingTime } = Astro.props;
+---
+<article class="card">
+  <a href={href} class="card__image-link">
+    <div class="card__image">
+      {coverImage
+        ? <img src={coverImage} alt={title} loading="lazy" />
+        : <div class="card__image-placeholder" />
+      }
+    </div>
+  </a>
+  <div class="card__body">
+    <span class="label card__category">{category}</span>
+    <h3 class="card__title">
+      <a href={href}>{title}</a>
+    </h3>
+    <p class="card__desc">{description}</p>
+    {readingTime && (
+      <p class="card__meta label" style="margin-top: 12px;">{readingTime} min read</p>
+    )}
+  </div>
+</article>
+
+<style>
+  .card__image-link { display: block; }
+  .card__image-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--color-border-light);
+  }
+  .card__title a { transition: opacity 0.15s; }
+  .card__title a:hover { opacity: 0.65; }
+  .card__meta { color: var(--color-text-muted); }
+</style>

@@ -1,0 +1,169 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Nav from '../components/ui/Nav.astro';
+import Footer from '../components/ui/Footer.astro';
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  publishDate: Date;
+  author: string;
+  category: string;
+  coverImage?: string;
+  readingTime?: number;
+  lang?: Lang;
+}
+
+const { title, description, publishDate, author, category, coverImage, readingTime, lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+
+const locale = lang === 'vi' ? 'vi-VN' : 'en-GB';
+const formattedDate = publishDate.toLocaleDateString(locale, {
+  day: 'numeric', month: 'long', year: 'numeric'
+});
+
+const mins = readingTime ?? 8;
+---
+<BaseLayout title={title} description={description} ogImage={coverImage} lang={lang}>
+  <Nav lang={lang} />
+
+  <article class="article-page">
+
+    <!-- Header -->
+    <header class="article-header">
+      <div class="container article-header__inner">
+        <span class="label article-header__category">{category} / {t('article.essay')}</span>
+        <h1 class="article-header__title">{title}</h1>
+        <div class="article-header__meta">
+          <span class="article-header__author">{author}</span>
+          <span class="label">{mins} {t('post.minuteRead')}</span>
+          <span class="label">{formattedDate}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cover image -->
+    {coverImage && (
+      <div class="article-cover">
+        <div class="container">
+          <img src={coverImage} alt={title} />
+        </div>
+      </div>
+    )}
+
+    <!-- Body: prose + sidebar -->
+    <div class="container article-body">
+      <div class="article-prose">
+        <div class="prose">
+          <slot />
+        </div>
+      </div>
+
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <span class="label" style="display:block;margin-bottom:12px;">{t('article.reflection')}</span>
+          <slot name="reflection" />
+          <a href="#dialogue" class="read-link" style="margin-top:16px;display:inline-flex;font-size:0.8125rem;">{t('article.shareThoughts')}</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Dialogue / comments placeholder -->
+    <div class="container" id="dialogue">
+      <div class="dialogue-section">
+        <h3 class="label" style="margin-bottom:24px;">{t('article.dialogue')}</h3>
+        <textarea placeholder={t('article.dialoguePlaceholder')} rows="3"></textarea>
+        <button class="btn-subscribe" style="margin-top:12px;">{t('article.submit')}</button>
+      </div>
+    </div>
+
+  </article>
+
+  <Footer lang={lang} />
+</BaseLayout>
+
+<style>
+  /* Header */
+  .article-header {
+    padding: 56px 0 40px;
+    text-align: center;
+    border-bottom: 0.5px solid var(--color-border-light);
+  }
+  .article-header__inner { max-width: 760px; margin: 0 auto; }
+  .article-header__category { display: block; margin-bottom: 20px; }
+  .article-header__title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-style: italic;
+    line-height: 1.15;
+    margin-bottom: 24px;
+  }
+  .article-header__meta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+  .article-header__author { display: flex; align-items: center; gap: 8px; }
+
+  /* Cover */
+  .article-cover { padding: 32px 0; }
+  .article-cover img { width: 100%; max-height: 480px; object-fit: cover; }
+
+  /* Body layout */
+  .article-body {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 56px;
+    padding-top: 48px;
+    padding-bottom: 64px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .article-body { grid-template-columns: 1fr; }
+    .article-sidebar { order: -1; }
+  }
+
+  /* Sidebar */
+  .sidebar-card {
+    background: var(--color-bg);
+    padding: 20px;
+    border: 0.5px solid var(--color-border);
+    position: sticky;
+    top: 80px;
+  }
+
+  .sidebar-card :global(p) {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+    font-style: italic;
+  }
+
+  /* Dialogue */
+  .dialogue-section {
+    max-width: var(--content-width);
+    padding-bottom: 64px;
+    border-top: 0.5px solid var(--color-border);
+    padding-top: 40px;
+  }
+
+  textarea {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    width: 100%;
+    padding: 12px 14px;
+    border: 0.5px solid var(--color-border);
+    background: var(--color-surface);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--color-text-secondary); }
+</style>

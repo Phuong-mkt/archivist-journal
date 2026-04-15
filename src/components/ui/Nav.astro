@@ -1,0 +1,127 @@
+---
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+
+const { pathname } = Astro.url;
+
+// Build the alternate-language URL
+const isVi = lang === 'vi';
+const logoHref = isVi ? '/vi/' : '/';
+const altLangLabel = isVi ? 'EN' : 'VI';
+const altLangHref = isVi
+  ? (pathname === '/vi' || pathname === '/vi/' ? '/' : pathname.replace(/^\/vi/, '') || '/')
+  : '/vi' + (pathname === '/' ? '/' : pathname);
+
+const navLinks = [
+  { label: t('nav.essays'),     href: isVi ? '/vi/archive'              : '/archive' },
+  { label: t('nav.archive'),    href: isVi ? '/vi/archive?filter=all'   : '/archive?filter=all' },
+  { label: t('nav.collection'), href: isVi ? '/vi/collection'           : '/collection' },
+  { label: t('nav.about'),      href: isVi ? '/vi/about'                : '/about' },
+];
+---
+<header class="site-nav">
+  <div class="container site-nav__inner">
+    <a href={logoHref} class="site-nav__logo">{t('hero.title')}</a>
+    <nav class="site-nav__links" aria-label="Main navigation">
+      {navLinks.map(link => (
+        <a href={link.href} class:list={['site-nav__link', { 'is-active': pathname.startsWith(link.href.split('?')[0]) && link.href !== '/' && link.href !== '/vi/' }]}>
+          {link.label}
+        </a>
+      ))}
+    </nav>
+    <div class="site-nav__actions">
+      <a href={altLangHref} class="site-nav__lang label">{altLangLabel}</a>
+      <button class="site-nav__menu-btn" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--color-bg);
+    border-bottom: 0.5px solid var(--color-border-light);
+    padding: 18px 0;
+  }
+
+  .site-nav__inner {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .site-nav__logo {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .site-nav__links {
+    display: flex;
+    gap: 28px;
+    margin: 0 auto;
+  }
+
+  .site-nav__link {
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    transition: color 0.15s;
+    border-bottom: 0.5px solid transparent;
+    padding-bottom: 1px;
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link.is-active {
+    color: var(--color-text-primary);
+    border-bottom-color: currentColor;
+  }
+
+  .site-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+  }
+
+  .site-nav__lang {
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.05em;
+    transition: color 0.15s;
+    text-decoration: none;
+  }
+  .site-nav__lang:hover { color: var(--color-text-primary); }
+
+  .site-nav__menu-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px;
+  }
+
+  .site-nav__menu-btn span {
+    display: block;
+    width: 18px;
+    height: 1px;
+    background: var(--color-text-primary);
+  }
+
+  @media (max-width: 720px) {
+    .site-nav__links { display: none; }
+  }
+</style>

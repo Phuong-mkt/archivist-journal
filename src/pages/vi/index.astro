@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/ui/Nav.astro';
+import Footer from '../../components/ui/Footer.astro';
+import PostCard from '../../components/ui/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { useTranslations } from '../../i18n/ui';
+
+const t = useTranslations('vi');
+
+// Fetch Vietnamese content (falls back to all posts if none tagged vi)
+const allPosts = await getCollection('posts', ({ data }) => !data.draft && data.lang === 'vi');
+const allBooks = await getCollection('books', ({ data }) => !data.draft);
+
+const sorted = allPosts.sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+
+const featuredPost      = sorted.find(p => p.data.featured) ?? sorted[0];
+const professionalPosts = sorted.filter(p => p.data.category === 'professional').slice(0, 3);
+const growthPosts       = sorted.filter(p => p.data.category === 'growth').slice(0, 3);
+const featuredBooks     = allBooks.filter(b => b.data.featured).slice(0, 3);
+---
+<BaseLayout title={t('hero.title')} lang="vi">
+  <Nav lang="vi" />
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div>
+        <h1>Nhật Ký<br />Người Lưu Trữ</h1>
+      </div>
+      <p class="hero__tagline label">{t('hero.tagline')}</p>
+    </div>
+  </section>
+
+  <!-- Professional Insights -->
+  <section class="section section--light">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="label">{t('section.professional')}</span>
+        </div>
+        <span class="label">{t('section.professional.sub')}</span>
+      </div>
+
+      {featuredPost && (
+        <div class="featured-post">
+          <div class="featured-post__content">
+            <span class="label featured-post__category">{featuredPost.data.category}</span>
+            <h2 class="featured-post__title">{featuredPost.data.title}</h2>
+            <p class="featured-post__excerpt">{featuredPost.data.description}</p>
+            <a href={`/vi/posts/${featuredPost.slug}`} class="read-link">{t('post.read')}</a>
+          </div>
+          <div class="featured-post__image">
+            {featuredPost.data.coverImage
+              ? <img src={featuredPost.data.coverImage} alt={featuredPost.data.title} />
+              : <div style="width:100%;height:100%;background:var(--color-border-light)" />
+            }
+          </div>
+        </div>
+      )}
+
+      <div class="card-grid" style="margin-top: 48px;">
+        {professionalPosts.map(post => (
+          <PostCard
+            title={post.data.title}
+            description={post.data.description}
+            href={`/vi/posts/${post.slug}`}
+            category={post.data.category}
+            coverImage={post.data.coverImage}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Personal Growth -->
+  <section class="section section--grey">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="label">{t('section.growth.label')}</span>
+          <h2>{t('section.growth.title')}</h2>
+        </div>
+      </div>
+      <div class="card-grid">
+        {growthPosts.map(post => (
+          <PostCard
+            title={post.data.title}
+            description={post.data.description}
+            href={`/vi/posts/${post.slug}`}
+            category={post.data.category}
+            coverImage={post.data.coverImage}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- The Library -->
+  <section class="section section--dark">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="library-title">{t('section.library.title')}</h2>
+          <p style="color:rgba(212,210,204,0.6);font-size:0.875rem;margin-top:6px;">
+            {t('section.library.desc')}
+          </p>
+        </div>
+        <a href="/vi/collection" class="label" style="color:rgba(255,255,255,0.45);">{t('section.library.browse')}</a>
+      </div>
+      <div class="card-grid">
+        {featuredBooks.map(book => (
+          <article class="card">
+            <div class="card__image" style="aspect-ratio:3/4;">
+              {book.data.coverImage
+                ? <img src={book.data.coverImage} alt={book.data.title} loading="lazy" />
+                : <div style="width:100%;height:100%;background:rgba(255,255,255,0.05)" />
+              }
+            </div>
+            <div class="card__body">
+              <span class="label card__category" style="color:rgba(255,255,255,0.35);">{book.data.genre}</span>
+              <h3 class="card__title">{book.data.title}</h3>
+              <p class="card__desc" style="color:rgba(212,210,204,0.6);">{book.data.summary}</p>
+              <a href={`/vi/collection/${book.slug}`} class="read-link" style="margin-top:12px;display:inline-flex;">{t('post.readReview')}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="newsletter-band">
+    <div class="container newsletter-band__inner">
+      <div>
+        <h2>{t('newsletter.title')}</h2>
+        <p>{t('newsletter.desc')}</p>
+      </div>
+      <form class="newsletter-form" action="/api/subscribe" method="POST">
+        <input type="email" name="email" placeholder={t('newsletter.placeholder')} required />
+        <button type="submit" class="btn-subscribe">{t('newsletter.cta')}</button>
+      </form>
+    </div>
+  </section>
+
+  <Footer lang="vi" />
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 56px 0 40px;
+    border-bottom: 0.5px solid var(--color-border-light);
+  }
+  .hero__inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .hero__tagline {
+    max-width: 280px;
+    line-height: 1.7;
+    text-align: right;
+  }
+
+  .section { padding: var(--space-3xl) 0; }
+  .section--light { background: var(--color-surface); }
+  .section--grey  { background: var(--color-bg); }
+
+  .library-title { color: #F0EEE8; font-style: italic; }
+
+  @media (max-width: 480px) {
+    .hero__tagline { text-align: left; }
+  }
+</style>
